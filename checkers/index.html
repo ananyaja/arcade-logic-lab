@@ -16,8 +16,9 @@
     .piece { width: 72%; height: 72%; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 0.9rem; }
     .p1 { background: #dc2626; color: #fff; }
     .p2 { background: #f8fafc; color: #111827; border: 1px solid #111827; }
-    .controls { display: flex; gap: 0.5rem; align-items: center; }
+    .controls { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
     select, button.action { padding: 0.4rem 0.75rem; border-radius: 6px; border: 1px solid #9ca3af; background: #f3f4f6; cursor: pointer; }
+    .scoreboard { display: flex; gap: 1rem; font-size: 0.95rem; margin-top: 0.5rem; }
     .status { font-weight: 600; margin-top: 0.75rem; }
   </style>
 </head>
@@ -29,21 +30,25 @@
         <option value="bot">vs Bot (White)</option>
         <option value="pvp">2 Players</option>
       </select>
-      <button class="action" id="reset" type="button">Reset</button>
+      <button class="action" id="reset-board" type="button">Reset Board</button>
+      <button class="action" id="reset-score" type="button">Reset Scores</button>
     </div>
   </div>
   <h1>Mini Checkers</h1>
+  <div class="scoreboard" id="scoreboard"></div>
   <div class="status" id="status">Turn: Red</div>
   <div class="board" id="board" role="grid" aria-label="Checkers board"></div>
 
   <script>
-    // Piece codes: 1 = Red, 2 = Red King, -1 = White, -2 = White King
     const boardEl = document.getElementById("board");
     const statusEl = document.getElementById("status");
+    const scoreEl = document.getElementById("scoreboard");
     const modeEl = document.getElementById("mode");
-    const resetEl = document.getElementById("reset");
+    const resetBoardEl = document.getElementById("reset-board");
+    const resetScoreEl = document.getElementById("reset-score");
 
-    let board, turn, selected, legalMoves, statusText;
+    const score = { p1: 0, draws: 0, p2: 0 };
+    let board, turn, selected, legalMoves, statusText, over;
 
     const owner = v => v > 0 ? 1 : v < 0 ? -1 : 0;
     const isKing = v => Math.abs(v) === 2;
@@ -100,7 +105,7 @@
 
     function applyMove(b, m) {
       const next = b.map(row => row.slice());
-      let piece = next[m.fr][m.fc];
+      const piece = next[m.fr][m.fc];
       next[m.fr][m.fc] = 0;
       next[m.tr][m.tc] = piece;
       if (m.cap) next[m.cap[0]][m.cap[1]] = 0;
@@ -109,19 +114,33 @@
       return next;
     }
 
+    function renderScore() {
+      const p2Label = modeEl.value === "bot" ? "Bot (White)" : "White";
+      scoreEl.textContent = `Red: ${score.p1} | Draws: ${score.draws} | ${p2Label}: ${score.p2}`;
+    }
+
+    function finishGame(winnerSide) {
+      over = true;
+      legalMoves = [];
+      if (winnerSide === 1) { score.p1 += 1; statusText = "Winner: Red"; }
+      else { score.p2 += 1; statusText = "Winner: White"; }
+      render();
+    }
+
     function botTurn() {
       const moves = allMoves(board, -1);
-      if (!moves.length) { statusText = "Winner: Red"; render(); return; }
+      if (!moves.length) { finishGame(1); return; }
       const chosen = moves.find(m => m.cap) || moves[0];
       board = applyMove(board, chosen);
       turn = 1;
       legalMoves = allMoves(board, 1);
-      statusText = legalMoves.length ? "Turn: Red" : "Winner: White";
+      if (!legalMoves.length) { finishGame(-1); return; }
+      statusText = "Turn: Red";
       render();
     }
 
     function handleSquare(r, c) {
-      if (turn !== 1 || !legalMoves.length) return;
+      if (over || turn !== 1 || !legalMoves.length) return;
       const destMove = selected && legalMoves.find(
         m => m.fr === selected[0] && m.fc === selected[1] && m.tr === r && m.tc === c
       );
@@ -129,7 +148,7 @@
         board = applyMove(board, destMove);
         selected = null;
         const oppMoves = allMoves(board, -1);
-        if (!oppMoves.length) { statusText = "Winner: Red"; legalMoves = []; render(); return; }
+        if (!oppMoves.length) { finishGame(1); return; }
         if (modeEl.value === "bot") {
           turn = -1;
           statusText = "Turn: White (Bot)";
@@ -176,21 +195,29 @@
           boardEl.appendChild(btn);
         }
       }
+      renderScore();
       statusEl.textContent = statusText;
     }
 
-    function reset() {
+    function resetBoard() {
       board = initBoard();
       turn = 1;
       selected = null;
+      over = false;
       legalMoves = allMoves(board, 1);
       statusText = "Turn: Red";
       render();
     }
 
-    resetEl.addEventListener("click", reset);
-    modeEl.addEventListener("change", reset);
-    reset();
+    function resetScores() {
+      score.p1 = 0; score.draws = 0; score.p2 = 0;
+      renderScore();
+    }
+
+    resetBoardEl.addEventListener("click", resetBoard);
+    resetScoreEl.addEventListener("click", resetScores);
+    modeEl.addEventListener("change", () => { resetScores(); resetBoard(); });
+    resetBoard();
   </script>
 </body>
 </html>
