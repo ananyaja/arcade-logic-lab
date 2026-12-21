@@ -29,6 +29,19 @@ A minimal, zero-build repository for studying deterministic game logic in HTML, 
 | **Minesweeper** | Planned | — | Grid adjacency counts and flood-fill reveal |
 ---
 
+## Learning Progression
+
+Each game reuses the same deterministic loop—**state → legal moves → terminal check → score**—while raising the constraint cost:
+
+| Game | State Representation | Move Rules & Constraints | Educational Takeaway |
+| :--- | :--- | :--- | :--- |
+| **Tic-Tac-Toe** | 1D array of 9 cells (`null`, `"X"`, `"O"`) | Any empty cell; fixed 8 winning lines | Basics of turn switching, immutable copies, and win/draw detection |
+| **Connect Four** | 2D matrix (6 × 7) of player codes (`0`, `1`, `2`) | Column-only drops with gravity; 4-direction scan | Spatial constraints, row-resolution helpers, and sliding-window win checks |
+| **Mini Checkers** | 2D matrix (8 × 8) with signed piece/king values | Diagonal steps, mandatory captures, king promotion | Conditional move generation, two-step lookahead (captures vs. steps), and state promotion |
+| **Chess** | 8 × 8 board + metadata (castling rights, en passant, turn) | Piece geometry **filtered by king safety** (no self-check) | Full invariant enforcement, separating pseudo-legal vs. legal moves, and terminal edge cases (checkmate vs. stalemate) |
+
+---
+
 ## Structure
 
 ```text
