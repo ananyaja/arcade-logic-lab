@@ -17,16 +17,16 @@ A minimal, zero-build repository for studying deterministic game logic in HTML, 
 
 ## Status
 
-| Game | Status | Core Concept |
-| :--- | :--- | :--- |
-| **Tic-Tac-Toe** | Live | Arrays, winning-line checks, and basic turn switching |
-| **Connect Four** | Live | 2D grid gravity and 4-direction win scanning |
-| **Mini Checkers** | Live | Legal move generation, captures, and king promotion |
-| **Chess** | Next | Turn-based state + Minimax with alpha-beta pruning |
-| **Tetris** | Planned | 2D matrix rotation and collision detection |
-| **Sudoku** | Planned | Row / column / 3×3 constraint satisfaction |
-| **Minesweeper** | Planned | Grid adjacency counts and flood-fill reveal |
-
+| Game | Status | Play | Core Concept |
+| :--- | :--- | :--- | :--- |
+| **Hub** | Live | [Play](https://ananyaja.github.io/arcade-logic-lab/) | Zero-build launcher and navigation |
+| **Tic-Tac-Toe** | Live | [Play](https://ananyaja.github.io/arcade-logic-lab/tic-tac-toe/) | Arrays, winning-line checks, and basic turn switching |
+| **Connect Four** | Live | [Play](https://ananyaja.github.io/arcade-logic-lab/connect-four/) | 2D grid gravity and 4-direction win scanning |
+| **Mini Checkers** | Live | [Play](https://ananyaja.github.io/arcade-logic-lab/checkers/) | Legal move generation, captures, and king promotion |
+| **Chess** | Next | — | Turn-based state + Minimax with alpha-beta pruning |
+| **Tetris** | Planned | — | 2D matrix rotation and collision detection |
+| **Sudoku** | Planned | — | Row / column / 3×3 constraint satisfaction |
+| **Minesweeper** | Planned | — | Grid adjacency counts and flood-fill reveal |
 ---
 
 ## Structure
